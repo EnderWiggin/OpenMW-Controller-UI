@@ -1,0 +1,14 @@
+{
+    "runtime.version": "LuaJIT",
+    "workspace.library": [
+        "../Cod3x/",
+        "../UIToolkit/"
+    ],
+    "language.fixIndent": false,
+    "typeFormat.config": {
+        "format_line": "false",
+        "auto_complete_end": "false",
+        "auto_complete_table_sep": "false"
+    },
+    "runtime.plugin": "../Cod3x/omw_context_plugin.lua"
+}
