@@ -6,7 +6,7 @@ local ui        = require 'openmw.ui'
 local util      = require 'openmw.util'
 local I         = require 'openmw.interfaces'
 
-local H         = require 'scripts.UIToolkit.helpers'
+local H         = require 'scripts.TPABOBAP.ControllerUI.hints'
 local Component = require 'scripts.UIToolkit.components.component'
 
 local v2        = util.vector2
@@ -14,18 +14,17 @@ local UI        = I.UI
 local TOOLKIT   = I.UIToolkit
 local T         = TOOLKIT.Templates
 local AXIS      = input.CONTROLLER_AXIS
-local BUTTON    = input.CONTROLLER_BUTTON
 
 if I.GamepadControls.isControllerMenusEnabled() then
     --TODO: warn about controller ui
     return
 end
 
-local INTERFACE = 'Interface'
----@type {Map:string, Magic:string, Stats:string, Inventory:string, Journal:string, Map:string}
-local WND = UI.WINDOW
 
-local HINTS = require 'scripts.TPABOBAP.ControllerUI.hints'
+local INTERFACE = 'Interface'
+local WND       = H.WINDOWS
+local getHints  = H.get
+
 
 local TABS = { WND.Map, WND.Inventory, WND.Magic, WND.Stats }
 local tabIndex = 2
@@ -75,18 +74,20 @@ end
 ---@param window string
 ---@return nil|('separator'|UIToolkit.Controller.Hint)[]
 function M.getControllerHints(window)
-    print('----', 'hints', window)
+    ---@type string?
+    local flavor
     if window == WND.Inventory then
         if isIEInventory() then
-            return HINTS.Inventory.IE
+            flavor = H.FLAVORS.Inventory.InventoryExtender
         end
-        return nil
     elseif window == WND.Map then
-        return HINTS.Map.Default
-        --return HINTS.Map.AWM
+        --TODO: Detect Advanced World Map
+        --flavor = H.FLAVORS.Map.AdvancedWorldMap
     elseif window == WND.Journal then
-        return HINTS.Journal.Default
+        --TODO: Detect Questman
+        --flavor = H.FLAVORS.Journal.Questman
     end
+    return getHints(window, flavor)
 end
 
 --TODO: do we need this as a separate function?
@@ -150,17 +151,22 @@ end
 init()
 
 local function onUIModeChanged(data)
-    isInterface = data.newMode == INTERFACE
+    local newMode = data.newMode
+    isInterface = newMode == INTERFACE
     anyWindows = false
     if not isInterface then
         M.showPanel(false)
         --TODO: detect other windows for hints
         --TODO: extract window detection?
         local hints = nil
-        if UI.isWindowVisible(WND.Journal) then
-            hints = M.getControllerHints(WND.Journal)
-        elseif UI.isWindowVisible(WND.Map) then
-            print('----', 'MAAAAP')
+        if newMode == 'Journal' then
+            if UI.isWindowVisible(WND.Journal) then
+                hints = M.getControllerHints(WND.Journal)
+            else
+                --TODO: Detect AWM and get hints for AWM-flavored Map
+                --relevant when AWM is opened through standalone button, not replacing default map - it uses 'Journal' mode
+                --hints = getHints(WND.Map, H.FLAVORS.Map.AdvancedWorldMap)
+            end
         end
         TOOLKIT.Controller.setHints(hints)
         return
@@ -174,22 +180,10 @@ local function onUIModeChanged(data)
     M.showPanel(anyWindows)
 end
 
----@param key openmw.input.KeyboardEvent
-local function onKeyRelease(key)
-    if not isInterface or not anyWindows then return end
-    if key.code == input.KEY.LeftArrow then
-        M.prevTab()
-        return
-    end
-    if key.code == input.KEY.RightArrow then
-        M.nextTab()
-        return
-    end
-end
-
 local pressedLT = false
 local pressedRT = false
 local function onFrame()
+    if not isInterface or not anyWindows then return end
     local lt = input.getAxisValue(AXIS.TriggerLeft)
     local rt = input.getAxisValue(AXIS.TriggerRight)
 
@@ -211,7 +205,6 @@ end
 return {
     engineHandlers = {
         onFrame = onFrame,
-        onKeyRelease = onKeyRelease,
     },
     eventHandlers = {
         UiModeChanged = onUIModeChanged,
