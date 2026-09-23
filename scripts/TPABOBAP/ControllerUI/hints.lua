@@ -33,7 +33,7 @@ local FLAVORS = {
 --TODO: L10N
 local HINTS   = {
     [WINDOWS.Inventory] = {
-        ---@type ('separator'|UIToolkit.Controller.Hint)[]
+        ---@type UIToolkit.Controller.HintList
         [FLAVORS.Inventory.InventoryExtender] = {
             { text = 'Category', input = { { id = BUTTON.LeftShoulder }, { id = BUTTON.RightShoulder } } },
             { text = 'Pickup',   input = { id = BUTTON.Y } },
@@ -43,14 +43,14 @@ local HINTS   = {
         },
     },
     [WINDOWS.Map] = {
-        ---@type ('separator'|UIToolkit.Controller.Hint)[]
+        ---@type UIToolkit.Controller.HintList
         [DEFAULT] = {
             { text = 'Zoom', input = { id = AXIS.RightY, axis = true } },
             { text = 'Move', input = { { id = AXIS.LeftX, axis = true }, { id = BUTTON.A } }, combo = true },
             'separator',
             { text = 'Close', input = { id = BUTTON.B } },
         },
-        ---@type ('separator'|UIToolkit.Controller.Hint)[]
+        ---@type UIToolkit.Controller.HintList
         [FLAVORS.Map.AdvancedWorldMap] = {
             { text = 'Transport', input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadRight } } },
             { text = 'Menu',      input = { id = BUTTON.Y } },
@@ -60,13 +60,13 @@ local HINTS   = {
         },
     },
     [WINDOWS.Journal] = {
-        ---@type ('separator'|UIToolkit.Controller.Hint)[]
+        ---@type UIToolkit.Controller.HintList
         [DEFAULT] = {
             { text = 'Pages', input = { { id = BUTTON.DPadLeft }, { id = BUTTON.DPadRight }, { id = AXIS.RightY, axis = true } } },
             'separator',
             { text = 'Close', input = { id = BUTTON.B } },
         },
-        ---@type ('separator'|UIToolkit.Controller.Hint)[]
+        ---@type UIToolkit.Controller.HintList
         [FLAVORS.Journal.Questman] = {
             { text = 'Category', input = { { id = BUTTON.LeftShoulder }, { id = BUTTON.RightShoulder } } },
             { text = 'Select',   input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadDown } } },
@@ -82,6 +82,7 @@ local HINTS   = {
 return {
     ---@param window string?
     ---@param flavor string?
+    ---@return UIToolkit.Controller.HintList|nil
     get = function(window, flavor)
         print('----', 'HINTS', window, flavor)
         if not window then return nil end

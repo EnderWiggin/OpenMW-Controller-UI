@@ -53,7 +53,7 @@ function M.showPanel(show)
     panel.layout.props.visible = show ~= false
     TOOLKIT.update(panel)
     if show then
-        TOOLKIT.Controller.setHints(M.getControllerHints(M.getTab()))
+        TOOLKIT.Controller.setHints(M.getInterfaceHints(M.getTab()))
     else
         TOOLKIT.Controller.setHints(nil)
     end
@@ -84,9 +84,10 @@ local function isAWMOpened(isDefault)
     return isDefault and cfg.main.overrideDefault
 end
 
+--Returns hints for windows of the main interface
 ---@param window string
----@return nil|('separator'|UIToolkit.Controller.Hint)[]
-function M.getControllerHints(window)
+---@return UIToolkit.Controller.HintList|nil
+function M.getInterfaceHints(window)
     ---@type string?
     local flavor
     if window == WND.Inventory then
@@ -97,9 +98,27 @@ function M.getControllerHints(window)
         if isAWMOpened(true) then
             flavor = H.FLAVORS.Map.AdvancedWorldMap
         end
-    elseif window == WND.Journal then
-        --TODO: Detect Questman
-        --flavor = H.FLAVORS.Journal.Questman
+    end
+    return getHints(window, flavor)
+end
+
+--Returns hints for ui modes other than main interface
+---@param mode string
+---@return UIToolkit.Controller.HintList|nil
+function M.getModeHints(mode)
+    local window, flavor
+    --TODO: detect other windows for hints
+    --TODO: extract window detection?
+    if mode == 'Journal' then
+        if UI.isWindowVisible(WND.Journal) then
+            window = WND.Journal
+            --TODO: Detect Questman
+            --flavor = H.FLAVORS.Journal.Questman
+        elseif isAWMOpened(false) then
+            --When AWM is opened through standalone button it uses 'Journal' mode
+            window = WND.Map
+            flavor = H.FLAVORS.Map.AdvancedWorldMap
+        end
     end
     return getHints(window, flavor)
 end
@@ -170,20 +189,7 @@ local function onUIModeChanged(data)
     anyWindows = false
     if not isInterface then
         M.showPanel(false)
-        --TODO: detect other windows for hints
-        --TODO: extract window detection?
-        local hints = nil
-        if newMode == 'Journal' then
-            if UI.isWindowVisible(WND.Journal) then
-                hints = M.getControllerHints(WND.Journal)
-            else
-                --When AWM is opened through standalone button it uses 'Journal' mode
-                if isAWMOpened(false) then
-                    hints = getHints(WND.Map, H.FLAVORS.Map.AdvancedWorldMap)
-                end
-            end
-        end
-        TOOLKIT.Controller.setHints(hints)
+        TOOLKIT.Controller.setHints(M.getModeHints(newMode))
         return
     end
     for i = 1, #TABS do
