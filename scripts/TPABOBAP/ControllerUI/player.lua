@@ -195,23 +195,31 @@ local function onUIModeChanged(data)
     M.showPanel(anyWindows)
 end
 
+local function anyButtonPressed()
+    for _, id in pairs(input.CONTROLLER_BUTTON) do
+        if input.isControllerButtonPressed(id) then return true end
+    end
+    return false
+end
+
 local pressedLT = false
 local pressedRT = false
 local function onFrame()
     if not isInterface or not anyWindows then return end
+    --TODO: use triggers or actions instead of manual axis detection
     local lt = input.getAxisValue(AXIS.TriggerLeft)
     local rt = input.getAxisValue(AXIS.TriggerRight)
 
     if lt > 0.55 and not pressedLT then
         pressedLT = true
-        M.prevTab()
+        if not anyButtonPressed() then M.prevTab() end
     elseif lt < 0.1 and pressedLT then
         pressedLT = false
     end
 
     if rt > 0.55 and not pressedRT then
         pressedRT = true
-        M.nextTab()
+        if not anyButtonPressed() then M.nextTab() end
     elseif rt < 0.1 and pressedRT then
         pressedRT = false
     end
