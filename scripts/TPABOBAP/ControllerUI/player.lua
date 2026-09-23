@@ -71,6 +71,19 @@ local function isIEInventory()
     return wnd:isVisible() == true
 end
 
+---@param isDefault boolean
+---@return boolean
+local function isAWMOpened(isDefault)
+    local AWM = I.AdvancedWorldMap
+    if not AWM then return false end
+    local menu = AWM.getMapMenu()
+    if menu then return true end
+    --When replacing default map AWM does not open immediately - it starts 0.05s timer
+    --So we'll check config value instead
+    local cfg = AWM.getConfig()
+    return isDefault and cfg.main.overrideDefault
+end
+
 ---@param window string
 ---@return nil|('separator'|UIToolkit.Controller.Hint)[]
 function M.getControllerHints(window)
@@ -81,8 +94,9 @@ function M.getControllerHints(window)
             flavor = H.FLAVORS.Inventory.InventoryExtender
         end
     elseif window == WND.Map then
-        --TODO: Detect Advanced World Map
-        --flavor = H.FLAVORS.Map.AdvancedWorldMap
+        if isAWMOpened(true) then
+            flavor = H.FLAVORS.Map.AdvancedWorldMap
+        end
     elseif window == WND.Journal then
         --TODO: Detect Questman
         --flavor = H.FLAVORS.Journal.Questman
@@ -163,9 +177,10 @@ local function onUIModeChanged(data)
             if UI.isWindowVisible(WND.Journal) then
                 hints = M.getControllerHints(WND.Journal)
             else
-                --TODO: Detect AWM and get hints for AWM-flavored Map
-                --relevant when AWM is opened through standalone button, not replacing default map - it uses 'Journal' mode
-                --hints = getHints(WND.Map, H.FLAVORS.Map.AdvancedWorldMap)
+                --When AWM is opened through standalone button it uses 'Journal' mode
+                if isAWMOpened(false) then
+                    hints = getHints(WND.Map, H.FLAVORS.Map.AdvancedWorldMap)
+                end
             end
         end
         TOOLKIT.Controller.setHints(hints)
