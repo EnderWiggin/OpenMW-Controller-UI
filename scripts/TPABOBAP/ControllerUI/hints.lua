@@ -62,7 +62,8 @@ local HINTS   = {
     [WINDOWS.Journal] = {
         ---@type UIToolkit.Controller.HintList
         [DEFAULT] = {
-            { text = 'Pages', input = { { id = BUTTON.DPadLeft }, { id = BUTTON.DPadRight }, { id = AXIS.RightY, axis = true } } },
+            { text = 'Pages',  input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadDown } } },
+            { text = 'Scroll', input = { id = AXIS.RightY, axis = true } },
             'separator',
             { text = 'Close', input = { id = BUTTON.B } },
         },
@@ -84,7 +85,6 @@ return {
     ---@param flavor string?
     ---@return UIToolkit.Controller.HintList|nil
     get = function(window, flavor)
-        print('----', 'HINTS', window, flavor)
         if not window then return nil end
         flavor = flavor or DEFAULT
         local wnd = HINTS[window]

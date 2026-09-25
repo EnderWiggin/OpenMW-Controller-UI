@@ -2,6 +2,7 @@
 
 local async     = require 'openmw.async'
 local input     = require 'openmw.input'
+local storage   = require 'openmw.storage'
 local ui        = require 'openmw.ui'
 local util      = require 'openmw.util'
 local I         = require 'openmw.interfaces'
@@ -15,6 +16,9 @@ local UI        = I.UI
 local TOOLKIT   = I.UIToolkit
 local T         = TOOLKIT.Templates
 local AXIS      = input.CONTROLLER_AXIS
+
+
+local questManSettings = storage.playerSection('Settings/Questman/Options')
 
 if I.GamepadControls.isControllerMenusEnabled() then
     --TODO: warn about controller ui
@@ -93,6 +97,13 @@ local function isAWMOpened(isDefault)
     return isDefault and cfg.main.overrideDefault
 end
 
+---@return boolean
+local function isQuestManOpened()
+    if not I.QuestmanData then return false end
+    local override = not not questManSettings:get('OverrideJournal')
+    return override
+end
+
 --Returns hints for windows of the main interface
 ---@param window string
 ---@return UIToolkit.Controller.HintList|nil
@@ -121,8 +132,9 @@ function M.getModeHints(mode)
     if mode == 'Journal' then
         if UI.isWindowVisible(WND.Journal) then
             window = WND.Journal
-            --TODO: Detect Questman
-            --flavor = H.FLAVORS.Journal.Questman
+            if isQuestManOpened() then
+                flavor = H.FLAVORS.Journal.Questman
+            end
         elseif isAWMOpened(false) then
             --When AWM is opened through standalone button it uses 'Journal' mode
             window = WND.Map
