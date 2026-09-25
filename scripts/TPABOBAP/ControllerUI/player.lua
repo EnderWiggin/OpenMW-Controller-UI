@@ -7,6 +7,7 @@ local util      = require 'openmw.util'
 local I         = require 'openmw.interfaces'
 
 local H         = require 'scripts.TPABOBAP.ControllerUI.hints'
+local helpers   = require 'scripts.UIToolkit.helpers'
 local Component = require 'scripts.UIToolkit.components.component'
 
 local v2        = util.vector2
@@ -21,10 +22,18 @@ if I.GamepadControls.isControllerMenusEnabled() then
 end
 
 
+local SOURCE    = 'controller-ui'
 local INTERFACE = 'Interface'
 local WND       = H.WINDOWS
 local getHints  = H.get
 
+
+local setExternalHints = TOOLKIT.Controller.setExternalHints
+
+---@param hints? UIToolkit.Controller.HintList
+local function setHints(hints)
+    setExternalHints(SOURCE, hints)
+end
 
 local TABS = { WND.Map, WND.Inventory, WND.Magic, WND.Stats }
 local tabIndex = 2
@@ -53,9 +62,9 @@ function M.showPanel(show)
     panel.layout.props.visible = show ~= false
     TOOLKIT.update(panel)
     if show then
-        TOOLKIT.Controller.setHints(M.getInterfaceHints(M.getTab()))
+        setHints(M.getInterfaceHints(M.getTab()))
     else
-        TOOLKIT.Controller.setHints(nil)
+        setHints(nil)
     end
 end
 
@@ -189,7 +198,7 @@ local function onUIModeChanged(data)
     anyWindows = false
     if not isInterface then
         M.showPanel(false)
-        TOOLKIT.Controller.setHints(M.getModeHints(newMode))
+        setHints(M.getModeHints(newMode))
         return
     end
     for i = 1, #TABS do
