@@ -1,9 +1,11 @@
 ---@omw-context player
 
 
+local core    = require 'openmw.core'
 local input   = require 'openmw.input'
 local I       = require 'openmw.interfaces'
 
+local l10n    = core.l10n('TPA_ControllerUI')
 local UI      = I.UI
 local AXIS    = input.CONTROLLER_AXIS
 local BUTTON  = input.CONTROLLER_BUTTON
@@ -35,46 +37,46 @@ local HINTS   = {
     [WINDOWS.Inventory] = {
         ---@type UIToolkit.Controller.HintList
         [FLAVORS.Inventory.InventoryExtender] = {
-            { text = 'Category', input = { { id = BUTTON.LeftShoulder }, { id = BUTTON.RightShoulder } } },
-            { text = 'Pickup',   input = { id = BUTTON.Y } },
-            { text = 'Use',      input = { id = BUTTON.A } },
+            { text = l10n 'Category', input = { { id = BUTTON.LeftShoulder }, { id = BUTTON.RightShoulder } } },
+            { text = l10n 'Pickup',   input = { id = BUTTON.Y } },
+            { text = l10n 'Use',      input = { id = BUTTON.A } },
             'separator',
-            { text = 'Close', input = { id = BUTTON.B } },
+            { text = l10n 'Close', input = { id = BUTTON.B } },
         },
     },
     [WINDOWS.Map] = {
         ---@type UIToolkit.Controller.HintList
         [DEFAULT] = {
-            { text = 'Zoom', input = { id = AXIS.RightY, axis = true } },
-            { text = 'Move', input = { { id = AXIS.LeftX, axis = true }, { id = BUTTON.A } }, combo = true },
+            { text = l10n 'Zoom', input = { id = AXIS.RightY, axis = true } },
+            { text = l10n 'Pan',  input = { { id = AXIS.LeftX, axis = true }, { id = BUTTON.A } }, combo = true },
             'separator',
-            { text = 'Close', input = { id = BUTTON.B } },
+            { text = l10n 'Close', input = { id = BUTTON.B } },
         },
         ---@type UIToolkit.Controller.HintList
         [FLAVORS.Map.AdvancedWorldMap] = {
-            { text = 'Transport', input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadRight } } },
-            { text = 'Menu',      input = { id = BUTTON.Y } },
-            { text = 'Move',      input = { id = AXIS.RightX, axis = true }, },
+            { text = l10n 'Transport', input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadRight } } },
+            { text = l10n 'Menu',      input = { id = BUTTON.Y } },
+            { text = l10n 'Pan',       input = { id = AXIS.RightX, axis = true }, },
             'separator',
-            { text = 'Close', input = { id = BUTTON.B } },
+            { text = l10n 'Close', input = { id = BUTTON.B } },
         },
     },
     [WINDOWS.Journal] = {
         ---@type UIToolkit.Controller.HintList
         [DEFAULT] = {
-            { text = 'Pages',  input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadDown } } },
-            { text = 'Scroll', input = { id = AXIS.RightY, axis = true } },
+            { text = l10n 'Pages',  input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadDown } } },
+            { text = l10n 'Scroll', input = { id = AXIS.RightY, axis = true } },
             'separator',
-            { text = 'Close', input = { id = BUTTON.B } },
+            { text = l10n 'Close', input = { id = BUTTON.B } },
         },
         ---@type UIToolkit.Controller.HintList
         [FLAVORS.Journal.Questman] = {
-            { text = 'Category', input = { { id = BUTTON.LeftShoulder }, { id = BUTTON.RightShoulder } } },
-            { text = 'Select',   input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadDown } } },
-            { text = 'Favorite', input = { id = BUTTON.Y } },
-            { text = 'Hide',     input = { id = BUTTON.X } },
+            { text = l10n 'Category', input = { { id = BUTTON.LeftShoulder }, { id = BUTTON.RightShoulder } } },
+            { text = l10n 'Select',   input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadDown } } },
+            { text = l10n 'Favorite', input = { id = BUTTON.Y } },
+            { text = l10n 'Hide',     input = { id = BUTTON.X } },
             'separator',
-            { text = 'Close', input = { id = BUTTON.B } },
+            { text = l10n 'Close', input = { id = BUTTON.B } },
         },
     },
 }
