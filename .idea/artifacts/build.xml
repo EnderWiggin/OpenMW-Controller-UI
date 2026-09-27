@@ -1,0 +1,18 @@
+<component name="ArtifactManager">
+  <artifact name="build">
+    <output-path>$PROJECT_DIR$/artifacts/</output-path>
+    <root id="root">
+      <element id="archive" name="TPA_ControllerUI.zip">
+        <element id="directory" name="TPA_ControllerUI">
+          <element id="directory" name="l10n">
+            <element id="dir-copy" path="$PROJECT_DIR$/l10n" />
+          </element>
+          <element id="directory" name="scripts">
+            <element id="dir-copy" path="$PROJECT_DIR$/scripts" />
+          </element>
+          <element id="file-copy" path="$PROJECT_DIR$/TPA_ControllerUI.omwscripts" />
+        </element>
+      </element>
+    </root>
+  </artifact>
+</component>
