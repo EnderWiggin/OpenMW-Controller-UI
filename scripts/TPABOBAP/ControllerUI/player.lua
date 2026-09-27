@@ -8,6 +8,8 @@ local util      = require 'openmw.util'
 local I         = require 'openmw.interfaces'
 
 local H         = require 'scripts.TPABOBAP.ControllerUI.hints'
+local D         = require 'scripts.TPABOBAP.ControllerUI.defaults'
+local config    = require 'scripts.TPABOBAP.ControllerUI.config'
 local helpers   = require 'scripts.UIToolkit.helpers'
 local Component = require 'scripts.UIToolkit.components.component'
 
@@ -37,6 +39,13 @@ local setExternalHints = TOOLKIT.Controller.setExternalHints
 ---@param hints? UIToolkit.Controller.HintList
 local function setHints(hints)
     setExternalHints(SOURCE, hints)
+end
+
+local function isActive()
+    local mode = config.main.s_Mode
+    if mode == D.Mode.Always then return true end
+    if mode == D.Mode.Auto then return TOOLKIT.Controller.isControllerActive() end
+    return false
 end
 
 local TABS = { WND.Map, WND.Inventory, WND.Magic, WND.Stats }
@@ -193,6 +202,11 @@ local function init()
     }
 
     input.registerTriggerHandler('Inventory', async:callback(function()
+        if not isActive() then
+            M.showPanel(false)
+            setHints(nil)
+            return
+        end
         local mode = UI.getMode()
         if isInterface then
             UI.setMode()
@@ -208,6 +222,11 @@ local function onUIModeChanged(data)
     local newMode = data.newMode
     isInterface = newMode == INTERFACE
     anyWindows = false
+    if not isActive() then
+        M.showPanel(false)
+        setHints(nil)
+        return
+    end
     if not isInterface then
         M.showPanel(false)
         setHints(M.getModeHints(newMode))

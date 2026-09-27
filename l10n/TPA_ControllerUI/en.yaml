@@ -1,3 +1,21 @@
+# -------------- Menu Settings --------------
+SettingPageName: Controller UI
+SettingPageDesc: 'Version: {version}'
+
+# -------------- main Settings --------------
+MainSettingsName: Main
+
+SettingModeName: Mode
+SettingModeDesc: |-
+  When to use Controller UI:
+  Off/Always - never/always
+  Auto - if last input was from controller
+
+ConfigMode_Off: Off
+ConfigMode_Auto: Auto
+ConfigMode_Always: Always
+
+# -------------- Hints --------------
 Category: Category
 Favorite: Favorite
 Hide: Hide
