@@ -52,14 +52,8 @@ local HINTS   = {
             'separator',
             { text = l10n 'Close', input = { id = BUTTON.B } },
         },
-        ---@type UIToolkit.Controller.HintList
-        [FLAVORS.Map.AdvancedWorldMap] = {
-            { text = l10n 'Transport', input = { { id = BUTTON.DPadUp }, { id = BUTTON.DPadRight } } },
-            { text = l10n 'Menu',      input = { id = BUTTON.Y } },
-            { text = l10n 'Pan',       input = { id = AXIS.RightX, axis = true }, },
-            'separator',
-            { text = l10n 'Close', input = { id = BUTTON.B } },
-        },
+        -- Advanced World Map has its own controller hints - use nil here to not show hints
+        [FLAVORS.Map.AdvancedWorldMap] = nil,
     },
     [WINDOWS.Journal] = {
         ---@type UIToolkit.Controller.HintList
