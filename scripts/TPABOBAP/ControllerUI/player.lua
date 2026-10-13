@@ -251,7 +251,7 @@ end
 local pressedLT = false
 local pressedRT = false
 local function onFrame()
-    if not isInterface or not anyWindows then return end
+    if not isInterface or not anyWindows or TOOLKIT.Popups.hasActivePopup() then return end
     --TODO: use triggers or actions instead of manual axis detection
     local lt = input.getAxisValue(AXIS.TriggerLeft)
     local rt = input.getAxisValue(AXIS.TriggerRight)
