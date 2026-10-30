@@ -1,6 +1,7 @@
 ---@omw-context player
 
 local async     = require 'openmw.async'
+local core      = require 'openmw.core'
 local input     = require 'openmw.input'
 local storage   = require 'openmw.storage'
 local ui        = require 'openmw.ui'
@@ -10,9 +11,9 @@ local I         = require 'openmw.interfaces'
 local H         = require 'scripts.TPABOBAP.ControllerUI.hints'
 local D         = require 'scripts.TPABOBAP.ControllerUI.defaults'
 local config    = require 'scripts.TPABOBAP.ControllerUI.config'
-local helpers   = require 'scripts.UIToolkit.helpers'
 local Component = require 'scripts.UIToolkit.components.component'
 
+local l10n      = core.l10n('TPA_ControllerUI')
 local v2        = util.vector2
 local UI        = I.UI
 local TOOLKIT   = I.UIToolkit
@@ -86,9 +87,9 @@ function M.nextTab() M.setTab(tabIndex + 1) end
 function M.prevTab() M.setTab(tabIndex - 1) end
 
 local function isIEInventory()
-    local IE = I.InventoryExtender
+    local IE = I['InventoryExtender']
     if not IE then return false end
-    local wnd = I.InventoryExtender.getWindow(WND.Inventory)
+    local wnd = IE.getWindow(WND.Inventory)
     if not wnd then return false end
     return wnd:isVisible() == true
 end
@@ -108,7 +109,7 @@ end
 
 ---@return boolean
 local function isQuestManOpened()
-    if not I.QuestmanData then return false end
+    if not I['QuestmanData'] then return false end
     local override = not not questManSettings:get('OverrideJournal')
     return override
 end
@@ -153,7 +154,6 @@ function M.getModeHints(mode)
     return getHints(window, flavor)
 end
 
---TODO: do we need this as a separate function?
 local function init()
     local content = ui.content {
         TOOLKIT.Controller.makeAxisLayout(input.CONTROLLER_AXIS.TriggerLeft),
@@ -169,7 +169,7 @@ local function init()
             name = name,
             template = T.text(),
             props = {
-                text = name, --TODO: L10N
+                text = l10n(name),
             },
             userData = { colorable = true },
         }))

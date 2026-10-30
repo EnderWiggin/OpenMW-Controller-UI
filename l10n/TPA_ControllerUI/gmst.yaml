@@ -2,3 +2,7 @@ Close: sClose
 Pickup: sPickUp
 Select: sSelect
 Use: sUse
+Map: sMap
+Stats: sStats
+Magic: sMagicMenu
+Inventory: sInventory

@@ -32,7 +32,6 @@ local FLAVORS = {
     },
 }
 
---TODO: L10N
 local HINTS   = {
     [WINDOWS.Inventory] = {
         ---@type UIToolkit.Controller.HintList
