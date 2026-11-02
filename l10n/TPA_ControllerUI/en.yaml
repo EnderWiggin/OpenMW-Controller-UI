@@ -1,6 +1,7 @@
 # -------------- Menu Settings --------------
 SettingPageName: Controller UI
-SettingPageDesc: 'Version: {version}'
+SettingPageDesc: |-
+  Version: {version}
 
 # -------------- main Settings --------------
 MainSettingsName: Main
@@ -10,6 +11,11 @@ SettingModeDesc: |-
   When to use Controller UI:
   Off/Always - never/always
   Auto - if last input was from controller
+
+SettingDurationName: Hold Threshold
+SettingDurationDesc: |-
+  If trigger is held longer than this duration, switch won't happen.
+  Used to allow windows to have trigger + button combos.
 
 ConfigMode_Off: Off
 ConfigMode_Auto: Auto

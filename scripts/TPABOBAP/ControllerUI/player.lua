@@ -34,6 +34,9 @@ local INTERFACE = 'Interface'
 local WND       = H.WINDOWS
 local getHints  = H.get
 
+local PRESS     = 0.55
+local RELEASE   = 0.15
+
 
 local setExternalHints = TOOLKIT.Controller.setExternalHints
 
@@ -241,39 +244,65 @@ local function onUIModeChanged(data)
     M.showPanel(anyWindows)
 end
 
-local function anyButtonPressed()
-    for _, id in pairs(input.CONTROLLER_BUTTON) do
-        if input.isControllerButtonPressed(id) then return true end
-    end
-    return false
-end
-
 local pressedLT = false
 local pressedRT = false
+local valid = false
+local startedAt = nil
+
+local function isSwitchAllowed()
+    return valid
+        and startedAt ~= nil
+        and core.getRealTime() - startedAt < config.main.n_Duration
+end
+
+local function tryStart()
+    if not startedAt then
+        valid = true
+        startedAt = core.getRealTime()
+    else
+        valid = false
+    end
+end
+
+local function tryCleanup()
+    if pressedLT or pressedRT then return end
+    valid = false
+    startedAt = nil
+end
+
 local function onFrame()
     if not isInterface or not anyWindows or TOOLKIT.Popups.hasActivePopup() then return end
     --TODO: use triggers or actions instead of manual axis detection
     local lt = input.getAxisValue(AXIS.TriggerLeft)
     local rt = input.getAxisValue(AXIS.TriggerRight)
 
-    if lt > 0.55 and not pressedLT then
+    if lt > PRESS and not pressedLT then
         pressedLT = true
-        if not anyButtonPressed() then M.prevTab() end
-    elseif lt < 0.1 and pressedLT then
+        tryStart()
+    elseif lt < RELEASE and pressedLT then
         pressedLT = false
+        if isSwitchAllowed() then M.prevTab() end
+        tryCleanup()
     end
 
-    if rt > 0.55 and not pressedRT then
+    if rt > PRESS and not pressedRT then
         pressedRT = true
-        if not anyButtonPressed() then M.nextTab() end
-    elseif rt < 0.1 and pressedRT then
+        tryStart()
+    elseif rt < RELEASE and pressedRT then
         pressedRT = false
+        if isSwitchAllowed() then M.nextTab() end
+        tryCleanup()
     end
+end
+
+local function onControllerButtonPress()
+    valid = false
 end
 
 return {
     engineHandlers = {
         onFrame = onFrame,
+        onControllerButtonPress = onControllerButtonPress,
     },
     eventHandlers = {
         UiModeChanged = onUIModeChanged,

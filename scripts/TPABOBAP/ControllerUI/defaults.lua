@@ -9,7 +9,7 @@ end
 local M = {
     PageKey = MOD,
     L10N = MOD,
-    Version = '0.0.1-alpha',
+    Version = '1.0.0',
     Section = {
         Main = section 'Interface',
     },
@@ -17,6 +17,11 @@ local M = {
         Off    = 'ConfigMode_Off',
         Auto   = 'ConfigMode_Auto',
         Always = 'ConfigMode_Always',
+    },
+    Duration = {
+        default = 0.3,
+        min = 0.1,
+        max = 1,
     },
 }
 
