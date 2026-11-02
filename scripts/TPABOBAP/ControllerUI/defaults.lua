@@ -9,7 +9,7 @@ end
 local M = {
     PageKey = MOD,
     L10N = MOD,
-    Version = '1.0.0',
+    Version = '1.0.1',
     Section = {
         Main = section 'Interface',
     },
