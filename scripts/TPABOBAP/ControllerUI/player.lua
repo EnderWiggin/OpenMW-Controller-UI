@@ -21,12 +21,8 @@ local T         = TOOLKIT.Templates
 local AXIS      = input.CONTROLLER_AXIS
 
 
+local controllerMenus  = I.GamepadControls.isControllerMenusEnabled()
 local questManSettings = storage.playerSection('Settings/Questman/Options')
-
-if I.GamepadControls.isControllerMenusEnabled() then
-    --TODO: warn about controller ui
-    return
-end
 
 
 local SOURCE    = 'controller-ui'
@@ -38,14 +34,30 @@ local PRESS     = 0.55
 local RELEASE   = 0.15
 
 
+local tabs = {}
+local anyWindows = false
+local panel
+local isInterface = false
+
+
+--This is undocumented method - may be gone later
+local isNativeVisible = ui['_isWindowVisible']
+local isNative = isNativeVisible
+    and function(name) return isNativeVisible(name) end
+    or function(_) return false end
+
+local M = {}
+
 local setExternalHints = TOOLKIT.Controller.setExternalHints
 
 ---@param hints? UIToolkit.Controller.HintList
 local function setHints(hints)
+    if isInterface and controllerMenus and isNative(M.getTab()) then return end
     setExternalHints(SOURCE, hints)
 end
 
 local function isActive()
+    if controllerMenus then return true end
     local mode = config.main.s_Mode
     if mode == D.Mode.Always then return true end
     if mode == D.Mode.Auto then return TOOLKIT.Controller.isControllerActive() end
@@ -54,13 +66,6 @@ end
 
 local TABS = { WND.Map, WND.Inventory, WND.Magic, WND.Stats }
 local tabIndex = 2
-
-local tabs = {}
-local isInterface = false
-local anyWindows = false
-local panel
-
-local M = {}
 
 function M.getTab() return TABS[tabIndex] end
 
@@ -72,22 +77,47 @@ function M.setTab(idx)
         tabs[i]:setActive(i == tabIndex)
     end
     UI.setMode()
-    UI.setMode(INTERFACE, { windows = { M.getTab() } })
+    local tab = M.getTab()
+    UI.setMode(INTERFACE, { windows = { tab } })
+    M.fixMapSize(tab)
 end
 
 function M.showPanel(show)
-    panel.layout.props.visible = show ~= false
-    TOOLKIT.update(panel)
     if show then
-        setHints(M.getInterfaceHints(M.getTab()))
+        local tab = M.getTab()
+        if isNative(tab) then
+            setHints(nil)
+        else
+            --TODO: play 'paper' sound
+            setHints(M.getInterfaceHints(tab))
+        end
     else
         setHints(nil)
     end
+    panel.layout.props.visible = show ~= false
+    TOOLKIT.update(panel)
 end
 
 function M.nextTab() M.setTab(tabIndex + 1) end
 
 function M.prevTab() M.setTab(tabIndex - 1) end
+
+--Undocumented method: may disappear!
+local _disableNative = ui['_setWindowDisabled']
+
+--- This method is needed because OpenMW has issues with window sizing and positioning (noticeable for Map)
+--- when switching Interface mode from replaced window to native one
+---@param tab string
+function M.fixMapSize(tab)
+    if not _disableNative then return end --if method is gone - nothing to do
+    if tab ~= WND.Map then return end
+    local tmp = WND.Magic
+    _disableNative(tab, true)  -- park Map: topWin invisible, no visible window → strip hides
+    _disableNative(tmp, false) -- native w visible → cycle lands on w (sized off-screen-bound, doesn't matter); strip re-shown
+    _disableNative(tab, false) -- Map back; topWin = w visible → NO cycle, strip stays visible
+    _disableNative(tmp, true)  -- w invisible → cycle lands on Map → MapWindow::setActiveControllerWindow(true) with strip visible → correct height
+    _disableNative(tab, false) -- idempotent; topWin = Map visible → strip visible
+end
 
 local function isIEInventory()
     local IE = I['InventoryExtender']
@@ -160,7 +190,6 @@ end
 local function init()
     local content = ui.content {
         TOOLKIT.Controller.makeAxisLayout(input.CONTROLLER_AXIS.TriggerLeft),
-        T.intervalH(50),
     }
 
     for i = 1, #TABS do
@@ -173,13 +202,16 @@ local function init()
             template = T.text(),
             props = {
                 text = l10n(name),
+                size = v2(100, 48),
+                textAlignH = ui.ALIGNMENT.Center,
+                textAlignV = ui.ALIGNMENT.Center,
+                autoSize = false,
             },
             userData = { colorable = true },
         }))
         component:setActive(i == tabIndex)
         tabs[#tabs + 1] = component
         content:add(component.element)
-        content:add(T.intervalH(50))
     end
     content:add(TOOLKIT.Controller.makeAxisLayout(input.CONTROLLER_AXIS.TriggerRight))
     panel = ui.create {
@@ -211,10 +243,11 @@ local function init()
             return
         end
         local mode = UI.getMode()
-        if isInterface then
-            UI.setMode()
-        elseif mode == nil then
-            UI.setMode(INTERFACE, { windows = { M.getTab() } })
+        if not isInterface and mode == nil then
+            --TODO: option to behave like vanilla - if opening into Map - open Inventory instead
+            local tab = M.getTab()
+            UI.setMode(INTERFACE, { windows = { tab } })
+            M.fixMapSize(tab)
         end
     end))
 end
@@ -236,7 +269,8 @@ local function onUIModeChanged(data)
         return
     end
     for i = 1, #TABS do
-        if UI.isWindowVisible(TABS[i]) then
+        local tab = TABS[i]
+        if UI.isWindowVisible(tab) then
             anyWindows = true
             break
         end
