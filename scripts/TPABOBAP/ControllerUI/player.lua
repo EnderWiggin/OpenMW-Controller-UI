@@ -1,5 +1,6 @@
 ---@omw-context player
 
+local ambient   = require 'openmw.ambient'
 local async     = require 'openmw.async'
 local core      = require 'openmw.core'
 local input     = require 'openmw.input'
@@ -88,7 +89,7 @@ function M.showPanel(show)
             setHints(nil)
             M.fixMapSize(tab)
         else
-            --TODO: play 'paper' sound
+            ambient.playSound('menu size')
             setHints(M.getInterfaceHints(tab))
         end
     else
