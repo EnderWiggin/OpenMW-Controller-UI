@@ -178,6 +178,8 @@ function M.getModeHints(mode)
             window = WND.Journal
             if isQuestManOpened() then
                 flavor = H.FLAVORS.Journal.Questman
+            elseif isNative(window) then
+                flavor = H.FLAVORS.Journal.Controller
             end
         elseif isAWMOpened(false) then
             --When AWM is opened through standalone button it uses 'Journal' mode

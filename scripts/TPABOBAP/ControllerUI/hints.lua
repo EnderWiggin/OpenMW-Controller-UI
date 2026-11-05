@@ -28,6 +28,7 @@ local FLAVORS = {
         AdvancedWorldMap = 'AWM',
     },
     Journal = {
+        Controller = 'Controller',
         Questman = 'Questman',
     },
 }
@@ -62,6 +63,7 @@ local HINTS   = {
             'separator',
             { text = l10n 'Close', input = { id = BUTTON.B } },
         },
+        [FLAVORS.Journal.Controller] = nil, --show native hints
         ---@type UIToolkit.Controller.HintList
         [FLAVORS.Journal.Questman] = {
             { text = l10n 'Category', input = { { id = BUTTON.LeftShoulder }, { id = BUTTON.RightShoulder } } },
