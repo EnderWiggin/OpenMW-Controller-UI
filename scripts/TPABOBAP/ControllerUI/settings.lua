@@ -48,5 +48,12 @@ I.Settings.registerGroup {
                 roundToStep = true,
             }
         },
+        {
+            key = 'b_MapOpenState',
+            renderer = 'checkbox',
+            name = 'SettingMapOpenStateName',
+            description = 'SettingMapOpenStateDesc',
+            default = false,
+        },
     },
 }

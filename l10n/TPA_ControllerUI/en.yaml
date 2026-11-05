@@ -11,6 +11,7 @@ SettingModeDesc: |-
   When to use Controller UI:
   Off/Always - never/always
   Auto - if last input was from controller
+  If "Enable Controller Menus" setting is enabled in launcher, this setting will be treated as "Always".
 
 SettingDurationName: Hold Threshold
 SettingDurationDesc: |-
@@ -20,6 +21,10 @@ SettingDurationDesc: |-
 ConfigMode_Off: Off
 ConfigMode_Auto: Auto
 ConfigMode_Always: Always
+  
+SettingMapOpenStateName: Vanilla Behavior for Map
+SettingMapOpenStateDesc: |-
+  If enabled, then if on opening Interface last opened tab was Map, it will revert to Inventory.
 
 # -------------- Hints --------------
 Category: Category

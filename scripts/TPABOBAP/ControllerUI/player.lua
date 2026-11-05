@@ -245,9 +245,12 @@ local function init()
         end
         local mode = UI.getMode()
         if not isInterface and mode == nil then
-            --TODO: option to behave like vanilla - if opening into Map - open Inventory instead
             local tab = M.getTab()
-            UI.setMode(INTERFACE, { windows = { tab } })
+            if tab == WND.Map and config.main.b_MapOpenState then
+                M.setTab(2)
+            else
+                UI.setMode(INTERFACE, { windows = { tab } })
+            end
         end
     end))
 end
