@@ -79,7 +79,6 @@ function M.setTab(idx)
     UI.setMode()
     local tab = M.getTab()
     UI.setMode(INTERFACE, { windows = { tab } })
-    M.fixMapSize(tab)
 end
 
 function M.showPanel(show)
@@ -87,6 +86,7 @@ function M.showPanel(show)
         local tab = M.getTab()
         if isNative(tab) then
             setHints(nil)
+            M.fixMapSize(tab)
         else
             --TODO: play 'paper' sound
             setHints(M.getInterfaceHints(tab))
@@ -247,7 +247,6 @@ local function init()
             --TODO: option to behave like vanilla - if opening into Map - open Inventory instead
             local tab = M.getTab()
             UI.setMode(INTERFACE, { windows = { tab } })
-            M.fixMapSize(tab)
         end
     end))
 end
