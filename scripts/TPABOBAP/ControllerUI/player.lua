@@ -43,9 +43,7 @@ local isInterface = false
 
 --This is undocumented method - may be gone later
 local isNativeVisible = ui['_isWindowVisible']
-local isNative = isNativeVisible
-    and function(name) return isNativeVisible(name) end
-    or function(_) return false end
+local isNative = isNativeVisible or function(_) return false end
 
 local M = {}
 
@@ -108,16 +106,17 @@ local _disableNative = ui['_setWindowDisabled']
 
 --- This method is needed because OpenMW has issues with window sizing and positioning (noticeable for Map)
 --- when switching Interface mode from replaced window to native one
----@param tab string
-function M.fixMapSize(tab)
-    if not _disableNative then return end --if method is gone - nothing to do
-    if tab ~= WND.Map then return end
-    local tmp = WND.Magic
-    _disableNative(tab, true)  -- park Map: topWin invisible, no visible window → strip hides
-    _disableNative(tmp, false) -- native w visible → cycle lands on w (sized off-screen-bound, doesn't matter); strip re-shown
-    _disableNative(tab, false) -- Map back; topWin = w visible → NO cycle, strip stays visible
-    _disableNative(tmp, true)  -- w invisible → cycle lands on Map → MapWindow::setActiveControllerWindow(true) with strip visible → correct height
-    _disableNative(tab, false) -- idempotent; topWin = Map visible → strip visible
+---@param map string
+function M.fixMapSize(map)
+    --if method is gone - nothing to do
+    if not _disableNative then return end
+    if map ~= WND.Map then return end
+    local xxx = WND.Magic      -- any non-map Interface window
+    _disableNative(map, true)  -- park Map: topWin invisible, no visible window → strip hides
+    _disableNative(xxx, false) -- native xxx visible → cycle lands on xxx (sized off-screen-bound, doesn't matter); strip re-shown
+    _disableNative(map, false) -- Map back; topWin = xxx visible → NO cycle, strip stays visible
+    _disableNative(xxx, true)  -- xxx invisible → cycle lands on Map → MapWindow::setActiveControllerWindow(true) with strip visible → correct height
+    _disableNative(map, false) -- idempotent; topWin = Map visible → strip visible
 end
 
 local function isIEInventory()
@@ -311,7 +310,6 @@ end
 
 local function onFrame()
     if not isInterface or not anyWindows or TOOLKIT.Popups.hasActivePopup() then return end
-    --TODO: use triggers or actions instead of manual axis detection
     local lt = input.getAxisValue(AXIS.TriggerLeft)
     local rt = input.getAxisValue(AXIS.TriggerRight)
 

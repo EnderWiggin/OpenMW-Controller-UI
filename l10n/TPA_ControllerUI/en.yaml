@@ -24,7 +24,7 @@ ConfigMode_Always: Always
   
 SettingMapOpenStateName: Vanilla Behavior for Map
 SettingMapOpenStateDesc: |-
-  If enabled, then if on opening Interface last opened tab was Map, it will revert to Inventory.
+  If on Interface opening last opened tab was Map, it will revert to Inventory.
 
 # -------------- Hints --------------
 Category: Category
