@@ -2,8 +2,8 @@
   <artifact name="ui fix">
     <output-path>$PROJECT_DIR$/artifacts/</output-path>
     <root id="root">
-      <element id="archive" name="TPA_ColtrollerUI_fix.zip">
-        <element id="directory" name="TPA_ColtrollerUI_fix">
+      <element id="archive" name="TPA_ControllerUI_fix.zip">
+        <element id="directory" name="TPA_ControllerUI_fix">
           <element id="dir-copy" path="$PROJECT_DIR$/extra/ui_fix" />
         </element>
       </element>
