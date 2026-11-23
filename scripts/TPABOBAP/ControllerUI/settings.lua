@@ -55,5 +55,12 @@ I.Settings.registerGroup {
             description = 'SettingMapOpenStateDesc',
             default = false,
         },
+        {
+            key = 'b_TabSound',
+            renderer = 'checkbox',
+            name = 'SettingTabSoundName',
+            description = 'SettingTabSoundDesc',
+            default = true,
+        },
     },
 }

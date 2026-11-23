@@ -87,7 +87,9 @@ function M.showPanel(show)
             setHints(nil)
             M.fixMapSize(tab)
         else
-            ambient.playSound('menu size')
+            if config.main.b_TabSound then
+                ambient.playSound('menu size')
+            end
             setHints(M.getInterfaceHints(tab))
         end
     else

@@ -9,6 +9,7 @@ local D = require 'scripts.TPABOBAP.ControllerUI.defaults'
 ---@field s_Mode string
 ---@field n_Duration number
 ---@field b_MapOpenState boolean
+---@field b_TabSound boolean
 
 ---@class ControllerUI.Config
 ---@field main ControllerUI.Config.Main

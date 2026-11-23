@@ -26,6 +26,10 @@ SettingMapOpenStateName: Vanilla Behavior for Map
 SettingMapOpenStateDesc: |-
   If on Interface opening last opened tab was Map, it will revert to Inventory.
 
+SettingTabSoundName: Sound When Changing Tabs
+SettingTabSoundDesc: |-
+  If off, no sound is played when switching tabs.
+
 # -------------- Hints --------------
 Category: Category
 Favorite: Favorite
