@@ -86,13 +86,67 @@ local tabIndex = 2
 
 function M.getTab() return TABS[tabIndex] end
 
+--Which interface windows the player may use is WindowManager::mAllowed, a bitfield a new game clears
+--(disallowAll) and that chargen and the tutorial raise from MWScript (opcodeEnableInventoryMenu ->
+--OpEnableWindow). There is no Lua event for those opcodes, so the set is refreshed on UI mode changes.
+--WindowManager::getJournalAllowed() is (mAllowed & GW_Magic), so the Journal tab follows the Magic bit
+--exactly as the engine's own Journal trigger does.
+local allowedWindows = UI.getWindowsForMode(INTERFACE)
+
+---@param tab string
+---@return boolean
+local function isTabAllowed(tab)
+    if tab == WND.Journal then
+        return allowedWindows[WND.Magic] ~= nil
+    end
+    return allowedWindows[tab] ~= nil
+end
+
+---The first tab the engine has enabled, or nil when it has enabled none of them.
+---@return integer?
+local function firstAllowedTab()
+    for i = 1, #TABS do
+        if isTabAllowed(TABS[i]) then
+            return i
+        end
+    end
+    return nil
+end
+
+---@param from integer
+---@param step integer
+---@return integer? -- nil when there is nowhere to move
+local function findAllowedTab(from, step)
+    local idx = from
+    for _ = 1, #TABS do
+        idx = idx + step
+        if idx > #TABS then idx = 1 end
+        if idx < 1 then idx = #TABS end
+        if isTabAllowed(TABS[idx]) then return idx end
+    end
+    return nil
+end
+
+---Tabs the engine has not enabled yet are greyed out and swallow clicks. Tabs it has enabled stay
+---reachable even when their window is off screen: UI.setMode(INTERFACE, {windows = {tab}}) hides
+---every other allowed window, so an off-screen window is what a tab switch is about to show.
+local function syncTabs()
+    --A disallowed tab swallows clicks, so the strip must not be left sitting on one: that would
+    --leave the player with no way to move. Land on the first tab the engine has enabled.
+    if not isTabAllowed(TABS[tabIndex]) then
+        tabIndex = firstAllowedTab() or tabIndex
+    end
+    for i = 1, #tabs do
+        tabs[i]:setActive(i == tabIndex)
+        tabs[i]:setDisabled(not isTabAllowed(TABS[i]))
+    end
+end
+
 local function selectTab(idx)
     tabIndex = idx
     if tabIndex > #TABS then tabIndex = 1 end
     if tabIndex < 1 then tabIndex = #TABS end
-    for i = 1, #tabs do
-        tabs[i]:setActive(i == tabIndex)
-    end
+    syncTabs()
 end
 
 --Journal is not one of the Interface windows: WindowManager::getAllowedWindowIds(GM_Inventory)
@@ -144,9 +198,15 @@ function M.showPanel(show, fullModeChange)
     TOOLKIT.update(panel)
 end
 
-function M.nextTab() M.setTab(tabIndex + 1) end
+function M.nextTab()
+    local idx = findAllowedTab(tabIndex, 1)
+    if idx then M.setTab(idx) end
+end
 
-function M.prevTab() M.setTab(tabIndex - 1) end
+function M.prevTab()
+    local idx = findAllowedTab(tabIndex, -1)
+    if idx then M.setTab(idx) end
+end
 
 --Undocumented method: may disappear!
 local _disableNative = ui['_setWindowDisabled']
@@ -260,11 +320,11 @@ local function buildStrip(visible)
             },
             userData = { colorable = true },
         }))
-        component:setActive(i == tabIndex)
         tabs[#tabs + 1] = component
         content:add(component.element)
     end
     content:add(TOOLKIT.Controller.makeAxisLayout(input.CONTROLLER_AXIS.TriggerRight))
+    syncTabs()
     return ui.create {
         name = 'TabSwitcher',
         layer = 'Windows',
@@ -328,12 +388,24 @@ local function init()
         end
         local mode = UI.getMode()
         if not isInterface and (mode == nil or (journalTab and mode == JOURNAL)) then
+            if not isTabAllowed(M.getTab()) then
+                --chargen and the tutorial enable one window at a time, and the tab the strip is sitting
+                --on may not be one of them: opening it would hide the windows that are enabled
+                local idx = firstAllowedTab()
+                if idx then
+                    M.setTab(idx)
+                end
+                return
+            end
             local tab = M.getTab()
             if tab == WND.Journal then
                 --journal is not an interface window: opening the journal from here would be a no-op
-                M.setTab(2)
+                local idx = findAllowedTab(tabIndex, 1)
+                if idx then M.setTab(idx) end
             elseif tab == WND.Map and config.main.b_MapOpenState then
-                M.setTab(2)
+                --the map is set to start closed, so the trigger moves to the next tab instead
+                local idx = findAllowedTab(tabIndex, 1)
+                if idx then M.setTab(idx) end
             else
                 UI.setMode(INTERFACE, { windows = { tab } })
             end
@@ -360,6 +432,10 @@ local function onUIModeChanged(data)
     panelMode = isPanelMode(newMode)
     local fullModeChange = prevWindowedMode ~= nil and prevWindowedMode ~= INTERFACE
     if newMode then prevWindowedMode = newMode end
+    --chargen and the tutorial raise the mAllowed bits from MWScript, which fires no Lua event of its
+    --own, so the set is re-read here on every mode change
+    allowedWindows = UI.getWindowsForMode(INTERFACE)
+    syncTabs()
     anyWindows = false
     if not isActive() then
         M.showPanel(false)
