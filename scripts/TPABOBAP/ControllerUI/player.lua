@@ -241,6 +241,7 @@ local function buildStrip(visible)
     local content = ui.content {
         TOOLKIT.Controller.makeAxisLayout(input.CONTROLLER_AXIS.TriggerLeft),
     }
+    local TAB_WIDTH = config.main.b_JournalTab and 80 or 100
 
     for i = 1, #TABS do
         local name = TABS[i]
@@ -252,7 +253,7 @@ local function buildStrip(visible)
             template = T.text(),
             props = {
                 text = l10n(name),
-                size = v2(100, 48),
+                size = v2(TAB_WIDTH, 48),
                 textAlignH = ui.ALIGNMENT.Center,
                 textAlignV = ui.ALIGNMENT.Center,
                 autoSize = false,
