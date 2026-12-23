@@ -11,6 +11,11 @@
             <element id="dir-copy" path="$PROJECT_DIR$/scripts" />
           </element>
           <element id="file-copy" path="$PROJECT_DIR$/TPA_ControllerUI.omwscripts" />
+          <element id="directory" name="docs">
+            <element id="directory" name="TPA_ControllerUI">
+              <element id="file-copy" path="$PROJECT_DIR$/CHANGELOG" />
+            </element>
+          </element>
         </element>
       </element>
     </root>

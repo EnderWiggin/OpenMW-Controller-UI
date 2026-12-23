@@ -1,0 +1,18 @@
+Version 2.1.0 (2026-12-23)
+- added setting to show the Journal tab
+- disabled tabs unavailable during character generation
+
+Version 2.0.1 (2026-11-23)
+- added setting that controls if tab changing sound is played
+
+Version 2.0.0 (2026-11-05)
+- Major rework - now it works even with Controller Menus enabled in launcher
+
+Version 1.0.1 (2026-11-02)
+- switch tabs on trigger release unless:
+  - trigger held too long (setting)
+  - both triggers were held at any moment
+  - any button was pressed while trigger was held
+
+Version 1.0.0 (2026-11-02)
+- initial release
