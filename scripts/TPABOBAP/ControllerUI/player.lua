@@ -39,6 +39,7 @@ local tabs = {}
 local anyWindows = false
 local panel
 local isInterface = false
+local panelMode = false
 
 
 --This is undocumented method - may be gone later
@@ -63,29 +64,73 @@ local function isActive()
     return false
 end
 
-local TABS = { WND.Map, WND.Inventory, WND.Magic, WND.Stats }
+local JOURNAL = UI.MODE.Journal
+
+--The tab strip is rebuilt when this changes: script settings do not reload scripts, and the section
+--subscription below is what notices. The value is read from the section because config.lua subscribes
+--to the same section for its own copy and subscriber callback order is not defined.
+local mainSection = storage.playerSection(D.Section.Main)
+
+---@return string[]
+local function buildTabList()
+    local res = { WND.Map, WND.Inventory, WND.Magic, WND.Stats }
+    if mainSection:get('b_JournalTab') then
+        res[#res + 1] = WND.Journal
+    end
+    return res
+end
+
+local journalTab = mainSection:get('b_JournalTab') == true
+local TABS = buildTabList()
 local tabIndex = 2
 
 function M.getTab() return TABS[tabIndex] end
 
-function M.setTab(idx)
+local function selectTab(idx)
     tabIndex = idx
     if tabIndex > #TABS then tabIndex = 1 end
     if tabIndex < 1 then tabIndex = #TABS end
     for i = 1, #tabs do
         tabs[i]:setActive(i == tabIndex)
     end
-    UI.setMode()
-    local tab = M.getTab()
-    UI.setMode(INTERFACE, { windows = { tab } })
 end
 
-function M.showPanel(show)
+--Journal is not one of the Interface windows: WindowManager::getAllowedWindowIds(GM_Inventory)
+--only whitelists Map/Inventory/Magic/Stats, so the Journal tab switches UI mode instead.
+local function openTab(tab)
+    if tab == WND.Journal then
+        UI.setMode(JOURNAL)
+    else
+        UI.setMode(INTERFACE, { windows = { tab } })
+    end
+end
+
+--With the Journal tab on, the strip stays visible while the journal mode is open, so tabs keep cycling
+local function isPanelMode(mode)
+    if mode == INTERFACE then return true end
+    return journalTab and mode == JOURNAL
+end
+
+function M.setTab(idx)
+    selectTab(idx)
+    UI.setMode()
+    openTab(M.getTab())
+end
+
+---@param show boolean
+---@param fullModeChange? boolean Interface is being re-entered from another UI mode, not from another interface window
+function M.showPanel(show, fullModeChange)
     if show then
         local tab = M.getTab()
-        if isNative(tab) then
+        if tab == WND.Journal then
+            --journal is a separate mode: flavor detection lives in getModeHints,
+            --and the engine's ui.lua already plays the 'book open' sound for it
+            setHints(M.getModeHints(JOURNAL))
+        elseif isNative(tab) then
             setHints(nil)
-            M.fixMapSize(tab)
+            if not fullModeChange then
+                M.fixMapSize(tab)
+            end
         else
             if config.main.b_TabSound then
                 ambient.playSound('menu size')
@@ -191,7 +236,8 @@ function M.getModeHints(mode)
     return getHints(window, flavor)
 end
 
-local function init()
+---@param visible boolean
+local function buildStrip(visible)
     local content = ui.content {
         TOOLKIT.Controller.makeAxisLayout(input.CONTROLLER_AXIS.TriggerLeft),
     }
@@ -218,14 +264,14 @@ local function init()
         content:add(component.element)
     end
     content:add(TOOLKIT.Controller.makeAxisLayout(input.CONTROLLER_AXIS.TriggerRight))
-    panel = ui.create {
+    return ui.create {
         name = 'TabSwitcher',
         layer = 'Windows',
         template = T.border { background = 'solid', style = 'thick' },
         props = {
             size = v2(0, 48),
             relativeSize = v2(1, 0),
-            visible = false
+            visible = visible
         },
         content = ui.content { {
             type = ui.TYPE.Flex,
@@ -239,6 +285,39 @@ local function init()
             content = content,
         } },
     }
+end
+
+--Journal is the only tab whose presence is decided by a setting, and changing a script setting does not
+--reload scripts, so a mid-game flip rebuilds the strip: the tab is either in the flex row or it isn't,
+--and LuaFlex::updateChildren gives an invisible child no way to opt out of layout, so hiding is not enough.
+local function rebuildTabs()
+    journalTab = mainSection:get('b_JournalTab') == true
+    TABS = buildTabList()
+    local visible = panel.layout.props.visible ~= false
+    for i = 1, #tabs do
+        TOOLKIT.destroy(tabs[i].element)
+    end
+    TOOLKIT.destroy(panel, true)
+    tabs = {}
+    panel = buildStrip(visible)
+    selectTab(tabIndex)
+    panelMode = isPanelMode(UI.getMode())
+    if not panelMode then
+        M.showPanel(false)
+        return
+    end
+    anyWindows = false
+    for i = 1, #TABS do
+        if UI.isWindowVisible(TABS[i]) then
+            anyWindows = true
+            break
+        end
+    end
+    M.showPanel(anyWindows, true)
+end
+
+local function init()
+    panel = buildStrip(false)
 
     input.registerTriggerHandler('Inventory', async:callback(function()
         if not isActive() then
@@ -247,9 +326,12 @@ local function init()
             return
         end
         local mode = UI.getMode()
-        if not isInterface and mode == nil then
+        if not isInterface and (mode == nil or (journalTab and mode == JOURNAL)) then
             local tab = M.getTab()
-            if tab == WND.Map and config.main.b_MapOpenState then
+            if tab == WND.Journal then
+                --journal is not an interface window: opening the journal from here would be a no-op
+                M.setTab(2)
+            elseif tab == WND.Map and config.main.b_MapOpenState then
                 M.setTab(2)
             else
                 UI.setMode(INTERFACE, { windows = { tab } })
@@ -260,28 +342,48 @@ end
 
 init()
 
+mainSection:subscribe(async:callback(function()
+    if (mainSection:get('b_JournalTab') == true) ~= journalTab then
+        rebuildTabs()
+    end
+end))
+
+--Journal mode is also entered without the tab strip: by the Journal button, by reading a book or by AWM's
+--standalone map. prevWindowedMode remembers the last mode that had windows open, which is what tells
+--fixMapSize apart an interface reshuffle (engine sizing bug applies) from a full mode change (it does not).
+local prevWindowedMode = nil
+
 local function onUIModeChanged(data)
     local newMode = data.newMode
     isInterface = newMode == INTERFACE
+    panelMode = isPanelMode(newMode)
+    local fullModeChange = prevWindowedMode ~= nil and prevWindowedMode ~= INTERFACE
+    if newMode then prevWindowedMode = newMode end
     anyWindows = false
     if not isActive() then
         M.showPanel(false)
         setHints(nil)
         return
     end
-    if not isInterface then
+    if not panelMode then
         M.showPanel(false)
         setHints(M.getModeHints(newMode))
         return
     end
-    for i = 1, #TABS do
-        local tab = TABS[i]
-        if UI.isWindowVisible(tab) then
-            anyWindows = true
-            break
+    if newMode == JOURNAL then
+        --journal is the last tab: sync the strip to the journal that is already open
+        selectTab(#TABS)
+        anyWindows = UI.isWindowVisible(WND.Journal)
+    else
+        for i = 1, #TABS do
+            local tab = TABS[i]
+            if UI.isWindowVisible(tab) then
+                anyWindows = true
+                break
+            end
         end
     end
-    M.showPanel(anyWindows)
+    M.showPanel(anyWindows, fullModeChange)
 end
 
 local pressedLT = false
@@ -311,7 +413,7 @@ local function tryCleanup()
 end
 
 local function onFrame()
-    if not isInterface or not anyWindows or TOOLKIT.Popups.hasActivePopup() then return end
+    if not panelMode or not anyWindows or TOOLKIT.Popups.hasActivePopup() then return end
     local lt = input.getAxisValue(AXIS.TriggerLeft)
     local rt = input.getAxisValue(AXIS.TriggerRight)
 

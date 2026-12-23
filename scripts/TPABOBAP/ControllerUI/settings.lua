@@ -62,5 +62,12 @@ I.Settings.registerGroup {
             description = 'SettingTabSoundDesc',
             default = true,
         },
+        {
+            key = 'b_JournalTab',
+            renderer = 'checkbox',
+            name = 'SettingJournalTabName',
+            description = 'SettingJournalTabDesc',
+            default = false,
+        },
     },
 }

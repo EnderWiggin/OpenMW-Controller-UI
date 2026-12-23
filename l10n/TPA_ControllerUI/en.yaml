@@ -30,6 +30,10 @@ SettingTabSoundName: Sound When Changing Tabs
 SettingTabSoundDesc: |-
   If off, no sound is played when switching tabs.
 
+SettingJournalTabName: Journal Tab
+SettingJournalTabDesc: |-
+  If on, will show Journal tab.
+
 # -------------- Hints --------------
 Category: Category
 Favorite: Favorite
